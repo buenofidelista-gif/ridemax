@@ -18456,7 +18456,7 @@ function loteTurnoAbrir(id){
     if(x==null){ el.textContent=""; el.className="lt-dif"; return; } if(isNaN(x)){ el.textContent="Valor inválido."; el.className="lt-dif neg"; return; }
     el.textContent=x===0?"✔ Bate com o extrato.":"Diferença de "+BRL(x)+": lance um ajuste (promoção, cancelamento pago, gorjeta posterior, estorno) ou corrija a corrida.";
     el.className="lt-dif "+(x===0?"ok":"neg");
-    var f=el.nextElementSibling; if(x!==0&&f&&f.tagName==="DETAILS"){ f.open=true; var vi=f.querySelector(".lt-ajval"); if(vi&&!vi.value) vi.value=brDec(x,2); } }); });
+    var f=el.nextElementSibling; if(f&&f.tagName==="DETAILS"){ var vi=f.querySelector(".lt-ajval"); /* sugestão acompanha a digitação; some quando bate; valor digitado pela pessoa não é mexido */ if(vi&&(!vi.value||vi.dataset.auto==="1")){ if(x!==0){ f.open=true; vi.value=brDec(x,2); vi.dataset.auto="1"; } else { vi.value=""; vi.dataset.auto=""; f.open=false; } } if(vi&&!vi.dataset.ligado){ vi.dataset.ligado="1"; vi.addEventListener("input",function(){ vi.dataset.auto=""; }); } } }); });
   bk.querySelectorAll(".lt-ajadd").forEach(function(b){ b.onclick=function(){ var box=b.closest("details"), pid=b.dataset.pid||((box.querySelector(".lt-ajpid")||{}).value||""), msg=document.getElementById("ltMsg"); if(!pid){ msg.textContent="Escolha a plataforma."; return; }
     var v=parseBR(String(box.querySelector(".lt-ajval").value||"").trim()), tipo=box.querySelector(".lt-ajtipo").value, desc=String(box.querySelector(".lt-ajdesc").value||"").trim().slice(0,60);
     if(!isFinite(v)||v===0){ msg.textContent="Valor do ajuste inválido (ex.: 5,00 ou −3,20 para estorno)."; return; }
