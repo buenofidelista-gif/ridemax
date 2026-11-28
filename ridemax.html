@@ -16279,9 +16279,11 @@ function fechPendencias(ym){
   try{ var na=(DB.shifts||[]).filter(function(s){ return s&&s.fech&&!s.aud&&shiftWorkday(s)<=fim&&shiftWorkday(s)>=dreLoteDesde(); }).length; if(na) out.unshift(na+" lote(s) de turno sem auditar (obrigatório para fechar)"); }catch(e){ rmLogErr(e); }
   return out;
 }
+/* próximo mês a fechar: depois do último fechado; sem nenhum fechado, o PRIMEIRO mês com lançamento (um de cada vez, em ordem) */
+function fechProximo(){ var a=fechAte(), ultimo=fechYmMais(todayISO().slice(0,7),-1); if(a) return fechYmMais(a,1); var m=ultimo; try{ fechDigital(DB,ultimo).forEach(function(l){ var d=String(l.split("|")[1]||"").slice(0,7); if(fechYmOk(d)&&d<m) m=d; }); }catch(e){ rmLogErr(e); } return m; }
 function fechCardHTML(){
   var a=fechAte(), hoje=todayISO(), ymHoje=hoje.slice(0,7);
-  var prox=a?fechYmMais(a,1):fechYmMais(ymHoje,-1); /* próximo mês a fechar */
+  var prox=fechProximo();
   var podeFechar=prox<ymHoje;
   var h='<div class="card" id="fechCard"><h3>🔒 Fechamento do mês<button type="button" class="infoBtn" data-tip="Depois de conferir o mês (repasses, contas pagas, saldos), feche-o: nada com data nele pode ser criado, alterado ou excluído — corridas, despesas, recargas, transferências, repasses, baixas e lançamentos. Protege os números do DRE, do comprovante de renda, do IR e do MEI. Para corrigir algo, reabra o mês." aria-label="Sobre o fechamento">i</button></h3>';
   h+='<div>'+(a?'Fechado até <b>'+esc(fechNome(a))+'</b>.':'Nenhum mês fechado ainda.')+'</div>';
@@ -16303,7 +16305,7 @@ function fechCardPintar(){
   var d=document.createElement("div"); d.innerHTML=fechCardHTML(); box.insertBefore(d.firstChild,box.firstChild);
   var f=document.getElementById("fechFechar"), r=document.getElementById("fechReabrir");
   if(f) f.onclick=async function(){
-    var a=fechAte(), prox=a?fechYmMais(a,1):fechYmMais(todayISO().slice(0,7),-1), pend=fechPendencias(prox);
+    var a=fechAte(), prox=fechProximo(), pend=fechPendencias(prox);
     /* turno aberto ou sem conferir no mês: depois de fechado o mês ele ficaria preso (nem encerra, nem confere) */
     var _tp=(DB.shifts||[]).filter(function(s){ return s&&!(s.fech&&s.aud)&&shiftWorkday(s)<=fechFimISO(prox)&&shiftWorkday(s)>=dreLoteDesde(); }); /* antes do marco a DRE conta pela data da corrida */
     if(_tp.length){ customAlert("Antes de fechar "+fechNome(prox)+", confira o caixa e audite o lote de "+(_tp.length===1?"1 turno":_tp.length+" turnos")+" (Histórico › Turnos › 🧾 Conferir caixa; Financeiro › Lotes dos turnos). Sem isso o ganho deles ficaria fora da DRE: "+_tp.slice(0,6).map(function(s){ return turnoNome(s)+" de "+isoToBR(shiftWorkday(s)).slice(0,5)+(s.end_time?"":" (aberto)"); }).join(", ")+(_tp.length>6?"…":"")+".","Fechar o mês"); return; }
